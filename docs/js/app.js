@@ -81,6 +81,8 @@ import {
   resolveAppView,
 } from './views/viewRouter.js';
 import { getFriendlyVoiceStateLabel } from './errors/userMessages.js';
+import { createAiIncidentManager } from './errors/aiIncidentManager.js';
+import { createAiNotificationBanner } from './errors/aiNotificationBanner.js';
 import { createVoicePreviewController } from './voicePreview.js';
 
 import { alignAssistant, installLanguageSwitch, readLocale, translate } from './language.js';
@@ -200,9 +202,12 @@ const state = {
     lastResult: null,
   },
   demoSavedAssistantSnapshot: null,
+  aiIncident: null,
+  getAiIncidentHistory: () => [],
 };
 
 let toastTimer = null;
+let aiNotificationBanner = null;
 let homeView = null;
 let setupView = null;
 let applicationsView = null;
@@ -276,6 +281,7 @@ function chooseLanguage(lang, exactLocale) {
   if (openCodeViewerAppId && codeViewerDialog) {
     codeViewerDialog.refresh(getCodeViewerParamsForApp(openCodeViewerAppId));
   }
+  syncAiNotificationUi({ isDuplicate: false });
 }
 
 function applyLanguage() {
@@ -490,6 +496,68 @@ function renderLiveOnly() {
   }
 }
 
+function isEnglishUi() {
+  return document.documentElement.lang === 'en';
+}
+
+function getCurrentAiProvider() {
+  return normalizeProvider(state.draftConfig?.provider || state.deviceStatus?.provider) || null;
+}
+
+function syncAiNotificationUi({ isDuplicate = false } = {}) {
+  const en = isEnglishUi();
+  state.aiIncident = aiIncidentManager.getActiveIncident(en);
+  aiNotificationBanner?.sync(state.aiIncident, { english: en });
+  if (isDuplicate) {
+    deviceView?.refreshDiagnosticsIfOpen(state);
+  } else if (resolveAppView(state).view === APP_VIEWS.DEVICE) {
+    deviceView?.refreshAiIncident(state);
+  }
+}
+
+function executeControlledAiRetry({ manual = false } = {}) {
+  if (state.connectionState !== 'connected') return;
+  // Un navigateur reconnecté ne doit jamais relancer une session au repos (veille) automatiquement
+  if (!manual && (state.deviceStatus?.standby || String(state.deviceStatus?.sessionState || '').toUpperCase() === 'STANDBY')) {
+    return;
+  }
+  if (!manual && state.capabilities?.supportsFirmwareAiRecovery) {
+    return;
+  }
+  if (state.capabilities?.supportsAiRetryControl) {
+    serial.sendCommand('retry_ai_session', { manual }, { timeoutMs: 4000 }).catch(() => {});
+  } else {
+    serial.getStatus().catch(() => {});
+  }
+}
+
+function handleRetryAiService() {
+  aiIncidentManager.triggerManualRetry(() => {
+    executeControlledAiRetry({ manual: true });
+  });
+}
+
+const aiIncidentManager = createAiIncidentManager({
+  isFirmwareRetryOwner: () => Boolean(state.capabilities?.supportsFirmwareAiRecovery),
+  onAutoRetry: () => {
+    executeControlledAiRetry({ manual: false });
+  },
+  onSuspendProvider: ({ provider }) => {
+    if (state.connectionState === 'connected' && state.capabilities?.supportsAiRetryControl) {
+      serial.sendCommand('suspend_ai_session', { provider }, { timeoutMs: 3000 }).catch(() => {});
+    }
+  },
+  onStateChange: (_snapshot, meta) => {
+    const isDuplicate = meta?.reason === 'duplicate_error' || meta?.reason === 'idle_standby';
+    syncAiNotificationUi({ isDuplicate });
+    if (meta?.reason?.startsWith('recovered:') || meta?.reason === 'provider_switched') {
+      renderLiveOnly();
+    }
+  },
+});
+
+state.getAiIncidentHistory = () => aiIncidentManager.getHistory();
+
 const portCoordinator = createSerialPortCoordinator({
   onOwnerChange: (owner) => {
     state.flashingActive = owner === 'flashing';
@@ -549,6 +617,7 @@ const serial = createSerialClient({
       }
       configSync.resetOnDisconnect();
       displayThemeController.resetOnDisconnect();
+      aiIncidentManager.resetOnDisconnect();
       locale = readLocale();
       voicePreview.cancel('CoreS3 déconnecté.');
       ttsDemoController.cleanup({ reason: 'disconnect' });
@@ -595,6 +664,7 @@ const serial = createSerialClient({
         if (state.setupStatus && typeof data.wifiConnected === 'boolean') {
           state.setupStatus = { ...state.setupStatus, wifiConnected: data.wifiConnected };
         }
+        aiIncidentManager.handleStatusChanged(state.deviceStatus, { activeProvider: getCurrentAiProvider() });
         renderLiveOnly();
         if (ttsDemoController.handleEvent('status_changed', data)) {
           break;
@@ -628,15 +698,41 @@ const serial = createSerialClient({
         break;
       }
       case 'session_changed': {
+        const prevView = resolveAppView(state).view;
         const normalizedProv = normalizeProvider(data.provider);
+        const isStandby = Boolean(data.standby) || String(data.sessionState || '').toUpperCase() === 'STANDBY';
         state.deviceStatus = {
           ...(state.deviceStatus || {}),
           provider: normalizedProv || state.deviceStatus?.provider,
           model: data.model || state.deviceStatus?.model,
           sessionState: data.sessionState || state.deviceStatus?.sessionState,
+          standby: isStandby,
+          aiConnected: isStandby ? false : data.ready === true ? true : state.deviceStatus?.aiConnected,
         };
+        if (isStandby) {
+          const stbyRes = aiIncidentManager.recordStandby({
+            provider: normalizedProv || getCurrentAiProvider() || 'gemini',
+            model: data.model || state.deviceStatus?.model || '',
+            deviceId: state.deviceInfo?.deviceId || 'local',
+            sessionEpoch: data.sessionEpoch ?? null,
+            detail: 'Session en veille après inactivité (WS 1008)',
+          });
+          if (!stbyRes.isDuplicate) {
+            state.diagnosticsManager.addLog('info', 'Session', 'Session Gemini en veille après inactivité (1008).');
+          }
+        } else {
+          aiIncidentManager.handleSessionChanged(
+            { ...data, provider: normalizedProv || data.provider },
+            { activeProvider: getCurrentAiProvider() }
+          );
+        }
         ttsDemoController.handleEvent('session_changed', data);
-        renderAll();
+        const nextView = resolveAppView(state).view;
+        if (nextView !== prevView) {
+          renderAll();
+        } else {
+          renderLiveOnly();
+        }
         break;
       }
       case 'config_applied': {
@@ -659,6 +755,10 @@ const serial = createSerialClient({
         if (state.deviceStatus) {
           state.deviceStatus = { ...state.deviceStatus, audioPlaying: true };
         }
+        aiIncidentManager.handleConfirmedAiSuccess({
+          provider: getCurrentAiProvider(),
+          source: 'audio_started',
+        });
         renderLiveOnly();
         ttsDemoController.handleEvent('audio_started', data);
         break;
@@ -677,14 +777,56 @@ const serial = createSerialClient({
         state.diagnosticsManager.setMetrics(data);
         if (deviceView) deviceView.refreshDiagnosticsIfOpen(state);
         break;
-      case 'error':
-        state.diagnosticsManager.addLog('error', data.code || 'CoreS3', data.message || 'Erreur inconnue.');
-        if (data.message && state.connectionState === 'connected' && state.deviceLoadState === 'ready') {
-          showToast('error', sanitizeLogText(data.message), 5500);
-        }
+      case 'error': {
+        const ds = state.deviceStatus;
+        const inferredActiveRequest = Boolean(
+          ds?.micActive ||
+            ds?.audioPlaying ||
+            ds?.state === 'LISTENING' ||
+            ds?.state === 'PROCESSING' ||
+            ds?.state === 'SPEAKING' ||
+            ds?.wakePending ||
+            state.voicePreviewPhase === 'preparing' ||
+            state.voicePreviewPhase === 'speaking'
+        );
+        const aiResult = aiIncidentManager.recordError(data, {
+          eventType: 'error',
+          activeProvider: getCurrentAiProvider(),
+          model: state.deviceStatus?.model || '',
+          deviceId: state.deviceInfo?.deviceId || 'local',
+          english: isEnglishUi(),
+          requestInterrupted:
+            typeof data.requestInterrupted === 'boolean' ? data.requestInterrupted : inferredActiveRequest,
+          sessionEpoch: data.sessionEpoch ?? state.deviceStatus?.sessionEpoch ?? null,
+        });
         ttsDemoController.handleEvent('error', data);
-        renderAll();
+        if (aiResult.handledAsAi) {
+          if (aiResult.isStandby) {
+            if (state.deviceStatus) {
+              state.deviceStatus = {
+                ...state.deviceStatus,
+                sessionState: 'STANDBY',
+                standby: true,
+                aiConnected: false,
+              };
+            }
+            if (!aiResult.isDuplicate) {
+              state.diagnosticsManager.addLog('info', 'Session', 'Session Gemini en veille après inactivité (1008).');
+              renderLiveOnly();
+            }
+          } else if (!aiResult.isDuplicate && !aiResult.ignoredStale) {
+            state.diagnosticsManager.addLog('error', data.code || 'IA', data.message || 'Erreur IA.');
+            renderLiveOnly();
+          }
+        } else {
+          state.diagnosticsManager.addLog('error', data.code || 'CoreS3', data.message || 'Erreur inconnue.');
+          if (data.message && state.connectionState === 'connected' && state.deviceLoadState === 'ready') {
+            showToast('error', sanitizeLogText(data.message), 5500);
+          }
+          renderLiveOnly();
+        }
         break;
+      }
       case 'setup_changed': {
         const prevAuth = Boolean(state.setupStatus?.usbSetupAuthorized);
         state.setupStatus = { ...(state.setupStatus || {}), ...data };
@@ -746,12 +888,16 @@ const serial = createSerialClient({
         state.quizLiveStatus = null;
         renderAll();
         break;
-      case 'application_error':
+      case 'application_error': {
         state.diagnosticsManager.addLog('error', data.code || 'AppEngine', data.message || 'Erreur applicative.');
-        if (data.message && state.connectionState === 'connected') {
+        // Éviter tout double affichage si l'erreur correspond déjà à un incident IA actif
+        const activeInc = aiIncidentManager.getActiveIncident(isEnglishUi());
+        const isDupAi = Boolean(activeInc && data.message && activeInc.sanitizedDetail && sanitizeLogText(data.message) === activeInc.sanitizedDetail);
+        if (!isDupAi && data.message && state.connectionState === 'connected') {
           showToast('error', sanitizeLogText(data.message), 5000);
         }
         break;
+      }
       case 'quiz_progress':
         state.quizLiveStatus = {
           questionIndex: data.questionIndex ?? 0,
@@ -1329,6 +1475,7 @@ async function runConfigureProvider({ provider, apiKey, fromSetup = false }) {
       };
     });
     if (result.ok) {
+      aiIncidentManager.handleCredentialsUpdated(normalizeProvider(provider));
       const [st, capsResp, statusResp] = await Promise.all([
         serial.getSetupStatus().catch(() => null),
         serial.getCapabilities().catch(() => null),
@@ -1549,6 +1696,9 @@ function loadProfileByIndex(idx) {
   const { nextConfig } = buildDraftFromProfile(item.config, state.voiceCatalog);
   alignAssistant(nextConfig, locale);
   state.draftConfig = nextConfig;
+  if (normalizeProvider(nextConfig.provider) !== normalizeProvider(prev.provider)) {
+    aiIncidentManager.handleProviderSwitch(normalizeProvider(nextConfig.provider));
+  }
   recordUserModification(prev, nextConfig);
   renderAll();
   if (state.connectionState === 'connected') {
@@ -2283,6 +2433,36 @@ async function init() {
   fieldEditor = createFieldEditor(document.getElementById('simple-field-dialog'));
   conflictDialog = createConfigConflictDialog(document.getElementById('sync-conflict-dialog'));
 
+  aiNotificationBanner = createAiNotificationBanner({
+    container: document.getElementById('vk-ai-notification'),
+    onDismiss: () => {
+      aiIncidentManager.dismissActive();
+    },
+    onAction: (actionSpec, anchorEl) => {
+      if (!actionSpec) return;
+      if (actionSpec.id === 'change_provider') {
+        studioView?.openProviderSelector(state, anchorEl);
+      } else if (actionSpec.id === 'edit_api_key') {
+        const targetProvider = normalizeProvider(actionSpec.provider) || getCurrentAiProvider() || 'gemini';
+        if (state.configuringAppId) leaveCurrentExample();
+        state.connectedView = APP_VIEWS.DEVICE;
+        renderAll();
+        deviceView?.openProviderEditor(targetProvider, anchorEl);
+      } else if (actionSpec.id === 'open_ai_settings') {
+        if (state.configuringAppId) leaveCurrentExample();
+        state.connectedView = APP_VIEWS.DEVICE;
+        renderAll();
+      } else if (actionSpec.id === 'open_diagnostics') {
+        if (state.configuringAppId) leaveCurrentExample();
+        state.connectedView = APP_VIEWS.DEVICE;
+        renderAll();
+        deviceView?.openDiagnostics();
+      } else if (actionSpec.id === 'retry_ai') {
+        handleRetryAiService();
+      }
+    },
+  });
+
   devicePickerDialog = createDevicePickerDialog({
     dialogEl: document.getElementById('device-picker-dialog'),
     onSelectPort: (port) => {
@@ -2401,6 +2581,9 @@ async function init() {
         }
         const prev = cloneConfig(state.draftConfig);
         state.draftConfig = cloneConfig(nextCfg);
+        if (normalizeProvider(nextCfg.provider) !== normalizeProvider(prev.provider)) {
+          aiIncidentManager.handleProviderSwitch(normalizeProvider(nextCfg.provider));
+        }
         recordUserModification(prev, state.draftConfig);
         renderAll();
         if (state.connectionState === 'connected') {
@@ -2444,6 +2627,7 @@ async function init() {
       configureWifi: runConfigureWifi,
       configureProvider: runConfigureProvider,
       clearProviderKey: handleClearProviderKey,
+      retryAiService: handleRetryAiService,
       loadProfileByIndex,
       createCustomProfile: (name, description) => {
         try {
@@ -2508,6 +2692,7 @@ async function init() {
           connectionState: state.connectionState,
           deviceInfo: state.deviceInfo,
           activeConfig: state.appliedConfig,
+          aiIncidents: aiIncidentManager.getHistory(),
         });
         try {
           await navigator.clipboard.writeText(report);
@@ -2521,10 +2706,14 @@ async function init() {
           connectionState: state.connectionState,
           deviceInfo: state.deviceInfo,
           activeConfig: state.appliedConfig,
+          aiIncidents: aiIncidentManager.getHistory(),
         });
         downloadTextFile(`voicekit-studio-diagnostics-${Date.now()}.json`, report);
       },
-      clearLogs: () => state.diagnosticsManager.clearLogs(),
+      clearLogs: () => {
+        state.diagnosticsManager.clearLogs();
+        aiIncidentManager.clearHistory();
+      },
       resetAssistantOnDevice: handleResetAssistantOnDevice,
       clearCredentialsOnDevice: handleClearCredentialsOnDevice,
     },

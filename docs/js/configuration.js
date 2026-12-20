@@ -560,7 +560,7 @@ export function getContextualButtonSpec({ connected, deviceStatus, voicePreviewP
   if (voicePreviewPhase === 'speaking' || deviceStatus.state === 'SPEAKING' || deviceStatus.audioPlaying) {
     return { label: 'STOP', tone: 'red', enabled: true, action: 'stop' };
   }
-  if (voicePreviewPhase === 'preparing' || deviceStatus.state === 'PROCESSING') {
+  if (voicePreviewPhase === 'preparing' || deviceStatus.state === 'PROCESSING' || deviceStatus.wakePending) {
     return { label: 'ANNULER', tone: 'orange', enabled: true, action: 'stop' };
   }
 

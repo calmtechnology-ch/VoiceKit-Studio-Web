@@ -13,10 +13,11 @@ const MAX_COMMAND_METRICS = 40;
 export function sanitizeLogText(raw) {
   let s = String(raw || '');
   s = s.replace(/AIza[0-9A-Za-z\-_]{12,}/g, '[CLE_MASQUEE]');
-  s = s.replace(/sk-[A-Za-z0-9\-_]{12,}/g, '[CLE_MASQUEE]');
+  s = s.replace(/sk-(?:proj-|live-|test-)?[A-Za-z0-9\-_]{12,}/g, '[CLE_MASQUEE]');
   s = s.replace(/(Bearer\s+)[A-Za-z0-9\-_.]+/gi, '$1[CLE_MASQUEE]');
-  s = s.replace(/([?&]key=)[^&\s"']+/gi, '$1[CLE_MASQUEE]');
-  s = s.replace(/("(?:apiKey|password|wifiPassword|geminiApiKey|openAiApiKey|secret)"\s*:\s*)"[^"]*"/gi, '$1"[MASQUE]"');
+  s = s.replace(/((?:x-goog-api-key|api[-_]?key|access[-_]?token|auth[-_]?token|token|password|secret)\s*[:=]\s*["']?)[^\s"',;&}]+/gi, '$1[CLE_MASQUEE]');
+  s = s.replace(/([?&](?:key|api_key|token)=)[^&\s"']+/gi, '$1[CLE_MASQUEE]');
+  s = s.replace(/("(?:apiKey|password|wifiPassword|geminiApiKey|openAiApiKey|secret|token)"\s*:\s*)"[^"]*"/gi, '$1"[MASQUE]"');
   return s;
 }
 
@@ -107,7 +108,7 @@ export function createDiagnosticsManager() {
     logs.length = 0;
   }
 
-  function buildExportReport({ connectionState, deviceInfo, activeConfig } = {}) {
+  function buildExportReport({ connectionState, deviceInfo, activeConfig, aiIncidents = [] } = {}) {
     const safeConfig = activeConfig
       ? {
           profileName: activeConfig.profileName,
@@ -120,16 +121,29 @@ export function createDiagnosticsManager() {
         }
       : null;
 
+    const safeAiIncidents = Array.isArray(aiIncidents)
+      ? aiIncidents.slice(0, 30).map((inc) => ({
+          provider: inc.provider || 'unknown',
+          code: inc.code || '',
+          category: inc.category || 'unknown',
+          firstSeenAt: inc.firstSeenAt ? new Date(inc.firstSeenAt).toISOString() : null,
+          lastSeenAt: inc.lastSeenAt ? new Date(inc.lastSeenAt).toISOString() : null,
+          count: Number(inc.count || 0),
+          detail: sanitizeLogText(inc.sanitizedDetail || ''),
+        }))
+      : [];
+
     return JSON.stringify(
       {
         exportedAt: new Date().toISOString(),
-        application: 'VoiceKit-Studio v0.4.0',
+        application: 'VoiceKit-Studio',
         usbConnection: connectionState || 'disconnected',
         deviceInfo: deviceInfo || null,
         activeConfigSummary: safeConfig,
         diagnostics: latestMetrics,
         commandMetricsSummary: getCommandSummary(),
         recentCommandMetrics: commandMetrics.slice(0, 20),
+        aiIncidents: safeAiIncidents,
         recentLogs: logs.slice(0, 100),
       },
       null,

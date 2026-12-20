@@ -220,6 +220,7 @@ export function createStudioView({ container, fieldEditor, actions }) {
   let themeLightBtnEl = null;
   let themePreviewHostEl = null;
   let themeStatusEl = null;
+  let lastThemePreviewSig = '';
 
   function ensureLayout() {
     if (!container) return;
@@ -408,40 +409,29 @@ export function createStudioView({ container, fieldEditor, actions }) {
 
   function renderIssueBanner(route) {
     if (!issueBannerEl) return;
-    if (route?.detectionCase !== DETECTION_CASES.CASE_E_CONNECTION_ISSUE || !route?.issue) {
-      issueBannerEl.hidden = true;
-      issueBannerEl.replaceChildren();
+    if (
+      route?.detectionCase !== DETECTION_CASES.CASE_E_CONNECTION_ISSUE ||
+      !route?.issue ||
+      route.issue.code !== 'WIFI_TEMPORARILY_DISCONNECTED'
+    ) {
+      if (!issueBannerEl.hidden) {
+        issueBannerEl.hidden = true;
+        issueBannerEl.replaceChildren();
+      }
       return;
     }
 
-    const isWifi = route.issue.code === 'WIFI_TEMPORARILY_DISCONNECTED';
-    const text = isWifi
-      ? 'Votre CoreS3 n’est pas connecté au Wi-Fi pour le moment.'
-      : (route.issue.friendlyMessage || route.issue.message || 'Le service vocal est momentanément indisponible.');
-
-    if (!String(text).trim()) {
-      issueBannerEl.hidden = true;
-      issueBannerEl.replaceChildren();
-      return;
-    }
+    const text = 'Votre CoreS3 n’est pas connecté au Wi-Fi pour le moment.';
 
     issueBannerEl.hidden = false;
     issueBannerEl.replaceChildren();
 
     issueBannerEl.appendChild(el('span', 'vk-studio-issue-text', text));
 
-    const actBtn = el(
-      'button',
-      'vk-btn-ghost vk-btn-sm',
-      isWifi ? 'Modifier le Wi-Fi' : 'Réessayer'
-    );
+    const actBtn = el('button', 'vk-btn-ghost vk-btn-sm', 'Modifier le Wi-Fi');
     actBtn.type = 'button';
     actBtn.addEventListener('click', () => {
-      if (isWifi) {
-        actions.openWifiEditor();
-      } else {
-        actions.refreshFromDevice();
-      }
+      actions.openWifiEditor();
     });
     issueBannerEl.appendChild(actBtn);
   }
@@ -571,7 +561,7 @@ export function createStudioView({ container, fieldEditor, actions }) {
       const ds = state.deviceStatus;
       const cfg = state.draftConfig || {};
       const isEnglish = document.documentElement.lang === 'en';
-      const screenEl = renderCoreS3ScreenElement({
+      const previewProps = {
         screenId: 'READY',
         theme: activeTheme,
         english: isEnglish,
@@ -581,8 +571,13 @@ export function createStudioView({ container, fieldEditor, actions }) {
         volume: cfg.muted ? 0 : (cfg.volume ?? ds?.volume ?? 65),
         muted: Boolean(cfg.muted),
         wifiConnected: state.connectionState === 'connected' ? Boolean(ds?.wifiConnected ?? true) : true,
-      });
-      themePreviewHostEl.replaceChildren(screenEl);
+      };
+      const previewSig = JSON.stringify(previewProps);
+      if (previewSig !== lastThemePreviewSig || !themePreviewHostEl.firstChild) {
+        lastThemePreviewSig = previewSig;
+        const screenEl = renderCoreS3ScreenElement(previewProps);
+        themePreviewHostEl.replaceChildren(screenEl);
+      }
     }
   }
 
@@ -611,8 +606,16 @@ export function createStudioView({ container, fieldEditor, actions }) {
     renderLiveState(state);
   }
 
+  function openProviderSelector(state, anchorEl = null) {
+    const caps = resolveCapabilities(state);
+    const providerToken = getStudioSentenceTokens().find((t) => t.field === 'provider');
+    if (!providerToken) return;
+    openTokenEditor(state, caps, providerToken, anchorEl || document.activeElement);
+  }
+
   return {
     render,
     renderLiveState,
+    openProviderSelector,
   };
 }

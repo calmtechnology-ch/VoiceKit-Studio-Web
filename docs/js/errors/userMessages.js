@@ -152,6 +152,9 @@ export function getFriendlyVoiceStateLabel(deviceStatus, voicePreviewPhase = 'id
   if (voicePreviewPhase === 'speaking' || deviceStatus?.state === 'SPEAKING' || deviceStatus?.audioPlaying) {
     return 'Réponse en cours…';
   }
+  if (deviceStatus?.wakePending) {
+    return 'Connexion en cours…';
+  }
   if (voicePreviewPhase === 'preparing' || deviceStatus?.state === 'PROCESSING') {
     return 'Je réfléchis…';
   }

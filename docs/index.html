@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="voicekit-runtime" content="web" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
-  <title>VoiceKit Studio v0.7.3</title>
+  <title>VoiceKit Studio v0.7.3.2</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="css/simple-mode.css?v=0.7.3-003ac1b2" />
-  <link rel="stylesheet" href="css/firmware.css?v=0.7.3-003ac1b2" />
+  <link rel="stylesheet" href="css/simple-mode.css?v=0.7.3.2-f674bf2a" />
+  <link rel="stylesheet" href="css/firmware.css?v=0.7.3.2-f674bf2a" />
 </head>
 <body>
   <main class="vk-main">
@@ -79,13 +79,15 @@
     <section id="view-device" class="vk-view vk-view-device" aria-label="Mon CoreS3" hidden></section>
 
     <footer class="vk-footer">
-      <span id="vk-footer-edition">VoiceKit Studio v0.7.3 · Web Edition · CalmTechnology</span>
+      <span id="vk-footer-edition">VoiceKit Studio v0.7.3.2 · Web Edition · CalmTechnology</span>
       <span class="vk-footer-sep" aria-hidden="true">·</span>
       <button type="button" id="btn-footer-privacy" class="vk-footer-link">Confidentialité</button>
       <span class="vk-footer-sep" aria-hidden="true">·</span>
       <button type="button" id="btn-footer-usb-help" class="vk-footer-link">Aide connexion USB</button>
     </footer>
   </main>
+
+  <div id="vk-ai-notification" class="vk-ai-notification-layer" hidden></div>
 
   <dialog id="simple-field-dialog" class="vk-dialog"></dialog>
   <dialog id="device-action-dialog" class="vk-dialog vk-device-dialog"></dialog>
@@ -96,6 +98,6 @@
   <dialog id="code-viewer-dialog" class="vk-dialog vk-device-dialog vk-code-dialog"></dialog>
 
   <input type="file" id="hidden-import-input" accept=".json,application/json" hidden />
-  <script type="module" src="js/app.js?v=0.7.3-003ac1b2"></script>
+  <script type="module" src="js/app.js?v=0.7.3.2-f674bf2a"></script>
 </body>
 </html>

@@ -67,6 +67,7 @@ export const english = {
   "Hors ligne": "Offline",
   "Moteur vocal": "Voice engine",
   "Session IA": "AI session",
+  "En veille": "Standby",
   "RAM libre": "Free RAM",
   "PSRAM libre": "Free PSRAM",
   "Temps actif": "Uptime",

@@ -341,6 +341,54 @@ export function createDeviceView({ container, dialogEl, fieldEditor, getState, a
       }
 
       mainProvidersEl.appendChild(row);
+
+      // Indicateur discret et consultable si un incident IA concerne ce fournisseur
+      const aiInc = state.aiIncident;
+      if (aiInc && (aiInc.provider === p.id || (aiInc.provider === 'unknown' && isUsed))) {
+        const isEn = document.documentElement.lang === 'en';
+        const incBox = el('div', 'vk-ai-service-incident');
+        incBox.id = `device-ai-incident-${p.id}`;
+        incBox.dataset.tone = aiInc.blocking ? 'blocking' : 'warning';
+        incBox.dataset.category = aiInc.category || 'unknown';
+        incBox.setAttribute('translate', 'no');
+
+        const incText = el(
+          'span',
+          'vk-ai-service-incident-text',
+          `${aiInc.copy?.title || p.label} · ${aiInc.copy?.message || ''}`
+        );
+        incBox.appendChild(incText);
+
+        const incActions = el('span', 'vk-ai-service-incident-actions');
+
+        if (aiInc.copy?.primaryAction?.url) {
+          const extLink = document.createElement('a');
+          extLink.className = 'vk-inline-subtle-action';
+          extLink.href = aiInc.copy.primaryAction.url;
+          extLink.target = '_blank';
+          extLink.rel = 'noopener noreferrer';
+          extLink.textContent = aiInc.copy.primaryAction.label;
+          incActions.appendChild(extLink);
+        }
+
+        const retryBtn = el('button', 'vk-inline-subtle-action', isEn ? 'Retry' : 'Réessayer');
+        retryBtn.type = 'button';
+        retryBtn.id = `device-ai-retry-${p.id}`;
+        retryBtn.addEventListener('click', () => {
+          if (typeof actions.retryAiService === 'function') {
+            actions.retryAiService();
+          }
+        });
+        incActions.appendChild(retryBtn);
+
+        const diagLink = el('button', 'vk-inline-subtle-action', isEn ? 'Diagnostics' : 'Diagnostic');
+        diagLink.type = 'button';
+        diagLink.addEventListener('click', () => openDiagnostics());
+        incActions.appendChild(diagLink);
+
+        incBox.appendChild(incActions);
+        mainProvidersEl.appendChild(incBox);
+      }
     }
   }
 
@@ -549,6 +597,16 @@ export function createDeviceView({ container, dialogEl, fieldEditor, getState, a
     const cmdMetrics = state.diagnosticsManager.getCommandMetrics();
     const logs = state.diagnosticsManager.getLogs(state.logFilter);
 
+    const isEn = document.documentElement.lang === 'en';
+    const rawSessionState = String(state.deviceStatus?.sessionState || '').trim();
+    const isStandby =
+      Boolean(state.deviceStatus?.standby) || rawSessionState.toUpperCase() === 'STANDBY';
+    const displaySessionState = isStandby
+      ? isEn
+        ? 'Standby'
+        : 'En veille'
+      : rawSessionState || '—';
+
     const grid = el('div', 'vk-adv-diag-grid');
     const items = [
       ['État USB', connected ? 'Connecté' : 'Déconnecté'],
@@ -556,7 +614,7 @@ export function createDeviceView({ container, dialogEl, fieldEditor, getState, a
       ['Firmware', state.deviceInfo?.version ? `v${state.deviceInfo.version}` : '—'],
       ['Wi-Fi', state.deviceStatus?.wifiConnected ? `Connecté (${state.deviceStatus.rssiDbm} dBm)` : 'Hors ligne'],
       ['Moteur vocal', state.deviceStatus?.state || '—'],
-      ['Session IA', state.deviceStatus?.sessionState || '—'],
+      ['Session IA', displaySessionState],
       ['RAM libre', formatBytes(metrics?.freeHeap ?? metrics?.freeHeapBytes)],
       ['PSRAM libre', formatBytes(metrics?.freePsram ?? metrics?.freePsramBytes)],
       ['Temps actif', formatUptime(metrics?.uptimeMs)],
@@ -600,6 +658,22 @@ export function createDeviceView({ container, dialogEl, fieldEditor, getState, a
         .map((m) => `${m.cmd} · ${m.durationMs} ms · ${m.ok ? 'OK' : m.error || 'ERR'}`)
         .join('\n');
       diagnosticsBodyEl.appendChild(commPre);
+    }
+
+    const aiHistory = typeof state.getAiIncidentHistory === 'function' ? state.getAiIncidentHistory() : [];
+    if (aiHistory.length > 0) {
+      const incPre = el('pre', 'vk-adv-logs');
+      incPre.id = 'device-ai-incidents-log';
+      incPre.setAttribute('translate', 'no');
+      incPre.textContent = aiHistory
+        .map((inc) => {
+          const first = inc.firstSeenAt ? new Date(inc.firstSeenAt).toTimeString().slice(0, 8) : '—';
+          const last = inc.lastSeenAt ? new Date(inc.lastSeenAt).toTimeString().slice(0, 8) : '—';
+          const detail = inc.sanitizedDetail || '—';
+          return `[IA] provider=${inc.provider} code=${inc.code} category=${inc.category} count=${inc.count} first=${first} last=${last} | ${detail}`;
+        })
+        .join('\n');
+      diagnosticsBodyEl.appendChild(incPre);
     }
 
     const logPre = el('pre', 'vk-adv-logs');
@@ -1179,7 +1253,28 @@ export function createDeviceView({ container, dialogEl, fieldEditor, getState, a
     }
   }
 
+  function openDiagnostics() {
+    ensureLayout();
+    openSections.diagnostics = true;
+    if (accordionBtns.diagnostics) {
+      accordionBtns.diagnostics.setAttribute('aria-expanded', 'true');
+    }
+    if (accordionPanels.diagnostics) {
+      accordionPanels.diagnostics.hidden = false;
+    }
+    renderDiagnosticsBody(getState());
+  }
+
   function refreshDiagnosticsIfOpen(state) {
+    if (openSections.diagnostics) {
+      renderDiagnosticsBody(state);
+    }
+  }
+
+  function refreshAiIncident(state) {
+    if (mainProvidersEl) {
+      renderProviders(state);
+    }
     if (openSections.diagnostics) {
       renderDiagnosticsBody(state);
     }
@@ -1194,6 +1289,8 @@ export function createDeviceView({ container, dialogEl, fieldEditor, getState, a
   return {
     render,
     refreshDiagnosticsIfOpen,
+    refreshAiIncident,
+    openDiagnostics,
     openWifiEditor,
     openProviderEditor,
     openProfilesManager,

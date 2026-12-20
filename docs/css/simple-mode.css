@@ -4118,3 +4118,236 @@ body :focus-visible,
     margin: 0 auto;
   }
 }
+
+/* ============================================================================
+ * Notification IA dédiée hors du flux (v0.7.3.1)
+ * ============================================================================ */
+
+.vk-ai-notification-layer {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  width: min(430px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  z-index: 900;
+  pointer-events: none;
+}
+
+.vk-ai-alert-card {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: rgba(18, 30, 35, 0.96);
+  border: 1px solid rgba(248, 113, 113, 0.55);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
+  color: #f3f8f9;
+  backdrop-filter: blur(10px);
+}
+
+.vk-ai-alert-card[data-tone='warning'] {
+  border-color: rgba(254, 215, 133, 0.58);
+}
+
+.vk-ai-alert-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.vk-ai-alert-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.vk-ai-alert-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--vk-danger);
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.22);
+}
+
+.vk-ai-alert-card[data-tone='warning'] .vk-ai-alert-dot {
+  background: var(--vk-warn);
+  box-shadow: 0 0 0 3px rgba(254, 215, 133, 0.22);
+}
+
+.vk-ai-alert-title {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #ffffff;
+}
+
+.vk-ai-alert-close {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  margin: -4px -4px 0 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--vk-text-soft);
+  font-size: 18px;
+  line-height: 1;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.vk-ai-alert-close:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.vk-ai-alert-close:focus-visible,
+.vk-ai-alert-btn:focus-visible {
+  outline: 2px solid var(--vk-lime);
+  outline-offset: 2px;
+}
+
+.vk-ai-alert-message {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.42;
+  color: #dbecef;
+  overflow-wrap: anywhere;
+}
+
+.vk-ai-alert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.vk-ai-alert-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.vk-ai-alert-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.vk-ai-alert-btn-primary {
+  background: var(--vk-lime);
+  color: var(--vk-ink-dark);
+  border-color: transparent;
+}
+
+.vk-ai-alert-btn-primary:hover {
+  background: var(--vk-lime-hover);
+  color: var(--vk-ink-dark);
+}
+
+/* Indicateur discret d'incident dans Services IA */
+.vk-ai-service-incident {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 6px 0 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(248, 113, 113, 0.12);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  font-size: 13px;
+  color: #fde8e8;
+}
+
+.vk-ai-service-incident[data-tone='warning'] {
+  background: rgba(254, 215, 133, 0.12);
+  border-color: rgba(254, 215, 133, 0.38);
+  color: #fef3c7;
+}
+
+.vk-ai-service-incident-text {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.vk-ai-service-incident-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 520px) {
+  .vk-ai-notification-layer {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+    max-width: none;
+  }
+
+  .vk-ai-alert-card {
+    padding: 11px 12px;
+  }
+
+  .vk-ai-alert-btn {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  .vk-ai-alert-card {
+    background: rgba(248, 250, 252, 0.98);
+    color: #0f172a;
+    border-color: rgba(220, 38, 38, 0.45);
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18);
+  }
+
+  .vk-ai-alert-card[data-tone='warning'] {
+    border-color: rgba(217, 119, 6, 0.48);
+  }
+
+  .vk-ai-alert-title {
+    color: #0f172a;
+  }
+
+  .vk-ai-alert-message {
+    color: #334155;
+  }
+
+  .vk-ai-alert-close {
+    color: #475569;
+  }
+
+  .vk-ai-alert-close:hover {
+    background: rgba(15, 23, 42, 0.08);
+    color: #0f172a;
+  }
+
+  .vk-ai-alert-btn-secondary {
+    background: rgba(15, 23, 42, 0.07);
+    border-color: rgba(15, 23, 42, 0.22);
+    color: #0f172a;
+  }
+
+  .vk-ai-alert-btn-secondary:hover {
+    background: rgba(15, 23, 42, 0.14);
+  }
+}
