@@ -1,0 +1,66 @@
+{
+  "available": true,
+  "source": "web-static",
+  "packageDir": "voicekit-studio-v0.5.4-generic",
+  "baseUrl": "firmware/generic/voicekit-studio-v0.5.4-generic",
+  "manifest": {
+    "schemaVersion": 1,
+    "product": "VoiceKit-Studio",
+    "firmwareVersion": "0.5.4",
+    "voiceKitVersion": "0.6.7.2",
+    "targetBoard": "m5stack-cores3",
+    "targetChip": "ESP32-S3",
+    "flashSize": "16MB",
+    "flashMode": "dio",
+    "flashFreq": "80m",
+    "partitionScheme": "default_16MB",
+    "packageType": "full",
+    "nvsPreservedOnUpdate": true,
+    "category": "generic",
+    "buildVariant": "generic",
+    "environment": "m5stack-cores3-generic",
+    "containsSecrets": false,
+    "builtAt": "2026-12-20T09:11:10.299Z",
+    "releaseNotes": [
+      "Firmware générique sans secrets compilés.",
+      "Configuration du Wi-Fi et des clés Gemini / OpenAI directement depuis VoiceKit Studio.",
+      "Écran du CoreS3 et autorisation USB en français ou en anglais (FR / EN).",
+      "Fonctionnement autonome conservé sans ordinateur."
+    ],
+    "signature": {
+      "status": "unsigned-local",
+      "algorithm": "ed25519",
+      "note": "Les empreintes SHA-256 vérifient l’intégrité des fichiers ; la signature cryptographique d’authenticité est appliquée lors de la publication officielle."
+    },
+    "files": [
+      {
+        "role": "bootloader",
+        "path": "bootloader.bin",
+        "offset": "0x0000",
+        "size": 14032,
+        "sha256": "1033730a6df733f53a7a347353c1c5450547f76e98e0746da633079310a563b9"
+      },
+      {
+        "role": "partitions",
+        "path": "partitions.bin",
+        "offset": "0x8000",
+        "size": 3072,
+        "sha256": "bd0f7954aca2ef7d925ee21aaa1f3dc8822d1d6ce5cbbd26a135e5886bfff6ce"
+      },
+      {
+        "role": "boot_app0",
+        "path": "boot_app0.bin",
+        "offset": "0xe000",
+        "size": 8192,
+        "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0"
+      },
+      {
+        "role": "firmware",
+        "path": "firmware.bin",
+        "offset": "0x10000",
+        "size": 1993760,
+        "sha256": "beac39054578710ec03313105df6b183f6e3ad1cfb28be01b169522368742b35"
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "appVersion": "0.7.3",
+  "edition": "web",
+  "complete": true,
+  "firmwareVersion": "0.5.4",
+  "voiceKitVersion": "0.6.7.2",
+  "esptoolVersion": "0.7.1",
+  "esptoolLicense": "Apache-2.0",
+  "buildId": "0.7.3-003ac1b2",
+  "gitCommit": "979f4ba"
+}

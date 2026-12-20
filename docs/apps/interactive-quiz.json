@@ -1,0 +1,305 @@
+{
+  "schemaVersion": 1,
+  "id": "interactive-quiz",
+  "version": "0.1.0",
+  "name": {
+    "fr": "Quiz interactif",
+    "en": "Interactive Quiz"
+  },
+  "description": {
+    "fr": "Questions à choix multiples avec score calculé sur le CoreS3, en mode tactile et vocal.",
+    "en": "Multiple-choice quiz with on-device scoring, supporting touch and voice playback."
+  },
+  "type": "quiz",
+  "capabilities": [
+    "display",
+    "touch"
+  ],
+  "optionalCapabilities": [
+    "tts",
+    "stt"
+  ],
+  "defaultSettings": {
+    "topic": "geography",
+    "questionCount": 5,
+    "language": "fr-CH",
+    "voiceEnabled": true,
+    "randomOrder": true,
+    "feedback": "immediate"
+  },
+  "topics": [
+    {
+      "id": "general",
+      "label": {
+        "fr": "culture générale",
+        "en": "general knowledge"
+      },
+      "title": {
+        "fr": "Culture générale",
+        "en": "General Knowledge"
+      },
+      "questions": [
+        {
+          "id": "gen-001",
+          "text": {
+            "fr": "Combien de continents compte la Terre ?",
+            "en": "How many continents are there on Earth?"
+          },
+          "answers": [
+            { "fr": "5 continents", "en": "5 continents" },
+            { "fr": "7 continents", "en": "7 continents" },
+            { "fr": "9 continents", "en": "9 continents" }
+          ],
+          "correctIndex": 1
+        },
+        {
+          "id": "gen-002",
+          "text": {
+            "fr": "Qui a peint La Joconde ?",
+            "en": "Who painted the Mona Lisa?"
+          },
+          "answers": [
+            { "fr": "Léonard de Vinci", "en": "Leonardo da Vinci" },
+            { "fr": "Vincent van Gogh", "en": "Vincent van Gogh" },
+            { "fr": "Pablo Picasso", "en": "Pablo Picasso" }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "gen-003",
+          "text": {
+            "fr": "Quel instrument possède généralement 88 touches ?",
+            "en": "Which instrument typically has 88 keys?"
+          },
+          "answers": [
+            { "fr": "L'accordéon", "en": "The accordion" },
+            { "fr": "Le clavecin", "en": "The harpsichord" },
+            { "fr": "Le piano", "en": "The piano" }
+          ],
+          "correctIndex": 2
+        },
+        {
+          "id": "gen-004",
+          "text": {
+            "fr": "En quelle année l'être humain a-t-il marché sur la Lune pour la première fois ?",
+            "en": "In which year did humans first walk on the Moon?"
+          },
+          "answers": [
+            { "fr": "1965", "en": "1965" },
+            { "fr": "1969", "en": "1969" },
+            { "fr": "1973", "en": "1973" }
+          ],
+          "correctIndex": 1
+        },
+        {
+          "id": "gen-005",
+          "text": {
+            "fr": "Quelle est la langue la plus parlée au monde en nombre de locuteurs natifs ?",
+            "en": "Which language has the most native speakers in the world?"
+          },
+          "answers": [
+            { "fr": "Le mandarin", "en": "Mandarin Chinese" },
+            { "fr": "L'anglais", "en": "English" },
+            { "fr": "L'espagnol", "en": "Spanish" }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "gen-006",
+          "text": {
+            "fr": "Combien de côtés possède un hexagone ?",
+            "en": "How many sides does a hexagon have?"
+          },
+          "answers": [
+            { "fr": "5 côtés", "en": "5 sides" },
+            { "fr": "6 côtés", "en": "6 sides" },
+            { "fr": "8 côtés", "en": "8 sides" }
+          ],
+          "correctIndex": 1
+        }
+      ]
+    },
+    {
+      "id": "geography",
+      "label": {
+        "fr": "géographie",
+        "en": "geography"
+      },
+      "title": {
+        "fr": "Géographie",
+        "en": "Geography"
+      },
+      "questions": [
+        {
+          "id": "geo-001",
+          "text": {
+            "fr": "Quelle est la capitale de la Suisse ?",
+            "en": "What is the capital of Switzerland?"
+          },
+          "answers": [
+            { "fr": "Genève", "en": "Geneva" },
+            { "fr": "Berne", "en": "Bern" },
+            { "fr": "Zurich", "en": "Zurich" }
+          ],
+          "correctIndex": 1
+        },
+        {
+          "id": "geo-002",
+          "text": {
+            "fr": "Quel est le plus grand océan de la planète ?",
+            "en": "What is the largest ocean on Earth?"
+          },
+          "answers": [
+            { "fr": "L'océan Pacifique", "en": "The Pacific Ocean" },
+            { "fr": "L'océan Atlantique", "en": "The Atlantic Ocean" },
+            { "fr": "L'océan Indien", "en": "The Indian Ocean" }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "geo-003",
+          "text": {
+            "fr": "Dans quel pays se trouve le mont Fuji ?",
+            "en": "In which country is Mount Fuji located?"
+          },
+          "answers": [
+            { "fr": "Corée du Sud", "en": "South Korea" },
+            { "fr": "Chine", "en": "China" },
+            { "fr": "Japon", "en": "Japan" }
+          ],
+          "correctIndex": 2
+        },
+        {
+          "id": "geo-004",
+          "text": {
+            "fr": "Quel fleuve traverse la ville du Caire ?",
+            "en": "Which river flows through Cairo?"
+          },
+          "answers": [
+            { "fr": "Le Nil", "en": "The Nile" },
+            { "fr": "L'Amazone", "en": "The Amazon" },
+            { "fr": "Le Danube", "en": "The Danube" }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "geo-005",
+          "text": {
+            "fr": "Quelle chaîne de montagnes sépare la France de l'Espagne ?",
+            "en": "Which mountain range separates France and Spain?"
+          },
+          "answers": [
+            { "fr": "Les Alpes", "en": "The Alps" },
+            { "fr": "Les Pyrénées", "en": "The Pyrenees" },
+            { "fr": "Les Carpates", "en": "The Carpathians" }
+          ],
+          "correctIndex": 1
+        },
+        {
+          "id": "geo-006",
+          "text": {
+            "fr": "Quelle est la capitale du Canada ?",
+            "en": "What is the capital of Canada?"
+          },
+          "answers": [
+            { "fr": "Toronto", "en": "Toronto" },
+            { "fr": "Montréal", "en": "Montreal" },
+            { "fr": "Ottawa", "en": "Ottawa" }
+          ],
+          "correctIndex": 2
+        }
+      ]
+    },
+    {
+      "id": "science",
+      "label": {
+        "fr": "sciences",
+        "en": "science"
+      },
+      "title": {
+        "fr": "Sciences",
+        "en": "Science"
+      },
+      "questions": [
+        {
+          "id": "sci-001",
+          "text": {
+            "fr": "Quel est le symbole chimique de l'eau ?",
+            "en": "What is the chemical formula for water?"
+          },
+          "answers": [
+            { "fr": "CO2", "en": "CO2" },
+            { "fr": "H2O", "en": "H2O" },
+            { "fr": "O2", "en": "O2" }
+          ],
+          "correctIndex": 1
+        },
+        {
+          "id": "sci-002",
+          "text": {
+            "fr": "Quelle planète est surnommée la planète rouge ?",
+            "en": "Which planet is known as the Red Planet?"
+          },
+          "answers": [
+            { "fr": "Mars", "en": "Mars" },
+            { "fr": "Vénus", "en": "Venus" },
+            { "fr": "Jupiter", "en": "Jupiter" }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "sci-003",
+          "text": {
+            "fr": "Quel gaz les plantes absorbent-elles principalement pour la photosynthèse ?",
+            "en": "Which gas do plants mainly absorb for photosynthesis?"
+          },
+          "answers": [
+            { "fr": "L'azote", "en": "Nitrogen" },
+            { "fr": "L'hélium", "en": "Helium" },
+            { "fr": "Le dioxyde de carbone", "en": "Carbon dioxide" }
+          ],
+          "correctIndex": 2
+        },
+        {
+          "id": "sci-004",
+          "text": {
+            "fr": "À quelle température l'eau bout-elle au niveau de la mer ?",
+            "en": "At what temperature does water boil at sea level?"
+          },
+          "answers": [
+            { "fr": "90 °C", "en": "90 °C" },
+            { "fr": "100 °C", "en": "100 °C" },
+            { "fr": "120 °C", "en": "120 °C" }
+          ],
+          "correctIndex": 1
+        },
+        {
+          "id": "sci-005",
+          "text": {
+            "fr": "Quel organe pompe le sang dans le corps humain ?",
+            "en": "Which organ pumps blood through the human body?"
+          },
+          "answers": [
+            { "fr": "Le cœur", "en": "The heart" },
+            { "fr": "Le foie", "en": "The liver" },
+            { "fr": "Le poumon", "en": "The lung" }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "sci-006",
+          "text": {
+            "fr": "Quelle est la vitesse approximative de la lumière dans le vide ?",
+            "en": "What is the approximate speed of light in a vacuum?"
+          },
+          "answers": [
+            { "fr": "30 000 km/s", "en": "30,000 km/s" },
+            { "fr": "150 000 km/s", "en": "150,000 km/s" },
+            { "fr": "300 000 km/s", "en": "300,000 km/s" }
+          ],
+          "correctIndex": 2
+        }
+      ]
+    }
+  ]
+}

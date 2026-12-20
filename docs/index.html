@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="voicekit-runtime" content="web" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <title>VoiceKit Studio v0.7.3</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="css/simple-mode.css?v=0.7.3-003ac1b2" />
+  <link rel="stylesheet" href="css/firmware.css?v=0.7.3-003ac1b2" />
+</head>
+<body>
+  <main class="vk-main">
+    <header class="vk-header">
+      <div class="vk-brand">
+        <div class="vk-wave" id="simple-logo-wave" aria-hidden="true"></div>
+        <span><b>VoiceKit</b> Studio</span>
+      </div>
+
+      <nav id="header-nav" class="vk-header-nav" aria-label="Navigation principale" hidden>
+        <button
+          type="button"
+          id="nav-assistant"
+          class="vk-nav-link"
+          data-nav-view="studio"
+          aria-current="page"
+        >
+          Mon assistant
+        </button>
+        <button
+          type="button"
+          id="nav-applications"
+          class="vk-nav-link"
+          data-nav-view="applications"
+        >
+          Applications
+        </button>
+        <button
+          type="button"
+          id="nav-device"
+          class="vk-nav-link"
+          data-nav-view="device"
+        >
+          <span>Mon CoreS3</span>
+          <span id="nav-device-update-dot" class="vk-nav-update-dot" hidden aria-label="Mise à jour disponible"></span>
+        </button>
+      </nav>
+
+      <div class="vk-header-right">
+        <div id="header-status-group" class="vk-status-group" aria-live="polite" hidden>
+          <span id="status-usb" class="vk-status-pill" data-tone="off">CoreS3 déconnecté</span>
+          <span id="status-wifi" class="vk-status-pill" data-tone="off">Wi-Fi hors ligne</span>
+        </div>
+
+        <button
+          type="button"
+          id="btn-header-firmware"
+          class="vk-header-action-link"
+          aria-label="Installer ou récupérer le firmware"
+        >
+          Installation &amp; récupération
+        </button>
+        <div id="studio-language" role="group" aria-label="Langue de l’interface et de l’assistant" title="Langue de l’interface et de l’assistant">
+          <button type="button" lang="fr" aria-label="Français" aria-pressed="true">FR</button>
+          <button type="button" lang="en" aria-label="English" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="vk-toast" class="vk-toast" role="status" aria-live="polite" hidden></div>
+
+    <div id="vk-live-bar" class="vk-live-bar" role="region" aria-label="Conversation en cours" hidden></div>
+
+    <section id="view-home" class="vk-view vk-view-home" aria-label="Accueil"></section>
+    <section id="view-setup" class="vk-view vk-view-setup" aria-label="Configuration" hidden></section>
+    <section id="view-applications" class="vk-view vk-view-applications" aria-label="Applications" hidden></section>
+    <section id="view-studio" class="vk-view vk-view-studio" aria-label="Mon assistant" hidden></section>
+    <section id="view-device" class="vk-view vk-view-device" aria-label="Mon CoreS3" hidden></section>
+
+    <footer class="vk-footer">
+      <span id="vk-footer-edition">VoiceKit Studio v0.7.3 · Web Edition · CalmTechnology</span>
+      <span class="vk-footer-sep" aria-hidden="true">·</span>
+      <button type="button" id="btn-footer-privacy" class="vk-footer-link">Confidentialité</button>
+      <span class="vk-footer-sep" aria-hidden="true">·</span>
+      <button type="button" id="btn-footer-usb-help" class="vk-footer-link">Aide connexion USB</button>
+    </footer>
+  </main>
+
+  <dialog id="simple-field-dialog" class="vk-dialog"></dialog>
+  <dialog id="device-action-dialog" class="vk-dialog vk-device-dialog"></dialog>
+  <dialog id="device-picker-dialog" class="vk-dialog vk-device-dialog vk-device-picker-dialog"></dialog>
+  <dialog id="firmware-dialog" class="vk-dialog vk-firmware-dialog"></dialog>
+  <dialog id="sync-conflict-dialog" class="vk-dialog vk-sync-dialog"></dialog>
+  <dialog id="info-dialog" class="vk-dialog vk-device-dialog vk-info-dialog"></dialog>
+  <dialog id="code-viewer-dialog" class="vk-dialog vk-device-dialog vk-code-dialog"></dialog>
+
+  <input type="file" id="hidden-import-input" accept=".json,application/json" hidden />
+  <script type="module" src="js/app.js?v=0.7.3-003ac1b2"></script>
+</body>
+</html>

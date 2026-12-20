@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "profileName": "Personnalisé",
+  "assistantName": "Assistant",
+  "role": "Profil librement configurable",
+  "provider": "gemini",
+  "language": "fr-FR",
+  "voice": "Kore",
+  "style": "natural",
+  "tone": "neutral",
+  "accent": "",
+  "responseLength": "short",
+  "volume": 65,
+  "muted": false,
+  "interaction": "ptt",
+  "systemPrompt": "Tu es un assistant vocal francophone clair, précis et concis.",
+  "mic": {
+    "speechThresholdFloorRms": 380,
+    "minSpeechDurationMs": 250,
+    "minCaptureDurationMs": 350,
+    "minConsecutiveSpeechMs": 120,
+    "maxRecordDurationMs": 15000,
+    "silenceValidationMs": 1200
+  }
+}
